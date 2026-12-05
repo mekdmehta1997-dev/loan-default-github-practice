@@ -2,13 +2,28 @@
 name: Local Kubernetes CD
 
 on:
-  workflow_dispatch:
+  workflow_run:
+    workflows: ["ML CI"]
+    types:
+      - completed
+    branches:
+      - main
 
 permissions:
   contents: read
 
+concurrency:
+  group: local-kubernetes-cd
+  cancel-in-progress: false
+
 jobs:
   deploy:
+    if: >-
+      github.event.workflow_run.conclusion == 'success' &&
+      github.event.workflow_run.event == 'push' &&
+      github.event.workflow_run.head_branch == 'main' &&
+      github.event.workflow_run.head_repository.full_name == github.repository
+
     runs-on: [self-hosted, Windows, X64]
 
     defaults:
@@ -16,8 +31,10 @@ jobs:
         shell: powershell
 
     steps:
-      - name: Checkout repository
+      - name: Checkout tested source code
         uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.workflow_run.head_sha }}
 
       - name: Check Kubernetes context
         run: |
