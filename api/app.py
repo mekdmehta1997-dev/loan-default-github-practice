@@ -6,7 +6,7 @@ from fastapi import FastAPI
 from pydantic import BaseModel, Field
 
 ROOT = Path(__file__).resolve().parents[1]
-app = FastAPI(title="Dummy Loan Default Prediction API")
+app = FastAPI(title="Dummy Loan Default Prediction API By Kushal")
 
 class Loan(BaseModel):
     income: float = Field(gt=0)
